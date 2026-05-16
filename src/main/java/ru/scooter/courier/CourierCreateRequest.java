@@ -1,4 +1,5 @@
 package ru.scooter.courier;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)   // не включаем поля со значением null в JSON
@@ -38,5 +39,12 @@ public class CourierCreateRequest {
 
     public void setFirstName(String firstName) {
         this.firstName = firstName;
+    }
+
+    @Override
+    public String toString() {
+        return "login=" + (login != null ? login : "null") +
+                ", password=" + (password != null ? password : "null") +
+                ", firstName=" + (firstName != null ? firstName : "null");
     }
 }

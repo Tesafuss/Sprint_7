@@ -60,3 +60,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Allure temporary files
+.allure/
+allure-results/
