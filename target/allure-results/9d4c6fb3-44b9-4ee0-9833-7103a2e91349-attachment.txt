@@ -1,0 +1,1 @@
+OrderCreateRequest{firstName='Hinata', lastName='Hougo', address='Hougo Palace', metroStation='7', phone='+7 200 000 00 03', rentTime=4, deliveryDate='2027-06-06', comment='i didn't call you, go away', color=null}
