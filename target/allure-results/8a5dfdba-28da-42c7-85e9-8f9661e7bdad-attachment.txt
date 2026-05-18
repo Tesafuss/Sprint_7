@@ -1,0 +1,1 @@
+OrderCreateRequest{firstName='Алёна', lastName='Кузнецова', address='Чкалова ул., 751', metroStation='7', phone='8 (995) 128-41-20', rentTime=4, deliveryDate='2027-06-06', comment='Mudhole? Slimy? My home this is!', color=[GREY]}

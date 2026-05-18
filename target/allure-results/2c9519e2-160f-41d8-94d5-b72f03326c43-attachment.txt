@@ -1,0 +1,1 @@
+login=лаврентий.мухина, password=3dvwkkzi, firstName=Naruto

@@ -1,0 +1,1 @@
+OrderCreateRequest{firstName='Фёдор', lastName='Маслов', address='пр. Новая, 612', metroStation='7', phone='8 (910) 523-73-28', rentTime=4, deliveryDate='2027-06-06', comment='At an end your rule is, and not short enough it was!', color=null}

@@ -1,0 +1,1 @@
+OrderCreateRequest{firstName='Дмитрий', lastName='Ильина', address='Садовая пл., 938', metroStation='7', phone='8 (918) 438-98-93', rentTime=4, deliveryDate='2027-06-06', comment='You will find only what you bring in.', color=[BLACK, GREY]}
