@@ -1,0 +1,1 @@
+login=виктор.дмитриева, password=7a1iw170, firstName=Naruto

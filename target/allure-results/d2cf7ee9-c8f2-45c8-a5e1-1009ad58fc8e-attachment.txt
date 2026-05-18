@@ -1,0 +1,1 @@
+OrderCreateRequest{firstName='Леонид', lastName='Крылова', address='пр. Первомайская, 496', metroStation='7', phone='8 (920) 369-11-63', rentTime=4, deliveryDate='2027-06-06', comment='Your weapons, you will not need them.', color=[BLACK]}

@@ -3,6 +3,7 @@ import io.qameta.allure.Description;
 import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import net.datafaker.Faker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,37 +13,33 @@ import ru.scooter.courier.CourierCreateRequest;
 import ru.scooter.courier.CourierLoginRequest;
 import ru.scooter.courier.CourierLoginResponse;
 
-import java.util.stream.Stream;
+import java.util.List;
+import java.util.Locale;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class CourierLoginTest {
-    private final String createdLogin = "testNaruto130";
-    private final String createdPassword = "hokage";
+    private String createdLogin;
+    private String createdPassword;
 
-    static Stream<Arguments> courierLoginData() {
-        return Stream.of(
+    static List<Arguments> courierLoginData() {
+        Faker faker = new Faker(new Locale("ru"));
+        return List.of(
                 //Валидный курьер
-                Arguments.of("testNaruto130", "hokage", 200, null),
+                Arguments.of("valid", "valid", 200, null),
                 //Без логина
-                Arguments.of("", "hokage", 400, "Недостаточно данных для входа"),
+                Arguments.of("", faker.internet().password(6, 10), 400, "Недостаточно данных для входа"),
                 //Без пароля
-                Arguments.of("testNaruto130", "", 400, "Недостаточно данных для входа"),
+                Arguments.of(faker.name().username(), "", 400, "Недостаточно данных для входа"),
                 //Несуществующий пользователь
-                Arguments.of("130testovNaruto130", "hokage12", 404, "Учетная запись не найдена")
-        );
+                Arguments.of(faker.name().username(), faker.internet().password(6, 10), 404, "Учетная запись не найдена"));
     }
 
     @Step("Создание курьера")
     private Response createCourier(CourierCreateRequest courier) {
-        Response response =
-                given()
-                        .header("Content-type", "application/json")
-                        .body(courier)
-                        .when()
-                        .post("/api/v1/courier");
+        Response response = given().header("Content-type", "application/json").body(courier).when().post("/api/v1/courier");
 
         // Прикрепляем тело запроса и ответа как текстовые вложения
         Allure.addAttachment("Эндпоинт", "/api/v1/courier");
@@ -56,11 +53,7 @@ public class CourierLoginTest {
 
         CourierLoginRequest loginRequest = new CourierLoginRequest(login, password);
 
-        Response response = given()
-                .header("Content-type", "application/json")
-                .body(loginRequest)
-                .when()
-                .post("/api/v1/courier/login");
+        Response response = given().header("Content-type", "application/json").body(loginRequest).when().post("/api/v1/courier/login");
 
         // Провели десериализацию
         CourierLoginResponse loginResponse = response.as(CourierLoginResponse.class);
@@ -69,8 +62,7 @@ public class CourierLoginTest {
         response.then().statusCode(200);
 
         //Проверяем, что id не null
-        assertNotNull(loginResponse.getId(),
-                "id не должен быть null");
+        assertNotNull(loginResponse.getId(), "id не должен быть null");
 
         Allure.addAttachment("Эндпоинт", "/api/v1/courier/login");
         Allure.addAttachment("Ответ", "application/json", response.asString());
@@ -83,11 +75,7 @@ public class CourierLoginTest {
     private void errorLogin(String login, String password, int expectedStatus, String expectedText) {
         CourierLoginRequest loginRequest = new CourierLoginRequest(login, password);
 
-        Response response = given()
-                .header("Content-type", "application/json")
-                .body(loginRequest)
-                .when()
-                .post("/api/v1/courier/login");
+        Response response = given().header("Content-type", "application/json").body(loginRequest).when().post("/api/v1/courier/login");
 
         Allure.addAttachment("Эндпоинт", "/api/v1/courier/login");
         Allure.addAttachment("Тело запроса", "application/json", loginRequest.toString());
@@ -106,26 +94,18 @@ public class CourierLoginTest {
 
     @Step("Удаление курьера с id {id}")
     private void deleteCourier(int id) {
-        Response response =
-                given()
-                        .when()
-                        .delete("/api/v1/courier/" + id);
+        Response response = given().when().delete("/api/v1/courier/" + id);
 
         Allure.addAttachment("Эндпоинт", "/api/v1/courier/" + id);
         Allure.addAttachment("Статус удаления", String.valueOf(response.statusCode()));
     }
 
     @Step("Получение id курьера")
-    public int tryLoginAndGetId( String login, String password){
+    public int tryLoginAndGetId(String login, String password) {
         CourierLoginRequest loginRequest = new CourierLoginRequest(login, password);
 
-        Response response =
-                given()
-                        .header("Content-type", "application/json")
-                        .body(loginRequest)
-                        .when()
-                        .post("/api/v1/courier/login");
-        if(response.statusCode() == 200){
+        Response response = given().header("Content-type", "application/json").body(loginRequest).when().post("/api/v1/courier/login");
+        if (response.statusCode() == 200) {
             return response.as(CourierLoginResponse.class).getId();
         }
         return -1;
@@ -133,6 +113,10 @@ public class CourierLoginTest {
 
     @BeforeEach
     public void setUp() {
+        Faker faker = new Faker(new Locale("ru"));
+        createdLogin = faker.name().username();
+        createdPassword = faker.internet().password(6, 10);
+
         RestAssured.baseURI = "https://qa-scooter.education-services.ru";
 
         Allure.step("Убедиться, что курьера нет в системе перед тестом", () -> {
@@ -159,6 +143,8 @@ public class CourierLoginTest {
     @MethodSource("courierLoginData")
     public void loginCourierAndCheckResponse(String login, String password, int expectedStatus, String expectedText) {
         if (expectedStatus == 200) {
+            login = createdLogin;
+            password = createdPassword;
             successLogin(login, password);
         } else {
             errorLogin(login, password, expectedStatus, expectedText);

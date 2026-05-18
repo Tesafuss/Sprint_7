@@ -1,13 +1,13 @@
 package ru.scooter.order;
 
 public class OrderCreateResponse {
-    private String track;
+    private int track;
 
-    public String getTrack() {
+    public int getTrack() {
         return track;
     }
 
-    public void setTrack(String track) {
+    public void setTrack(int track) {
         this.track = track;
     }
 }

@@ -1,1 +1,0 @@
-login=null, password=hokage, firstName=Hinata

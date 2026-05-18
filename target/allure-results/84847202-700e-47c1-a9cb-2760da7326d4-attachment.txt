@@ -1,0 +1,1 @@
+login=маргарита.журавлев, password=99y0oi4, firstName=Naruto

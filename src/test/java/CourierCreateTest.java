@@ -3,6 +3,7 @@ import io.qameta.allure.Description;
 import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import net.datafaker.Faker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,22 +14,24 @@ import ru.scooter.courier.CourierCreateResponse;
 import ru.scooter.courier.CourierLoginRequest;
 import ru.scooter.courier.CourierLoginResponse;
 
-import java.util.stream.Stream;
+import java.util.List;
+import java.util.Locale;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CourierCreateTest {
+    private static final Faker faker = new Faker(new Locale("ru"));
 
-    static Stream<Arguments> courierCreateData() {
-        return Stream.of(
+    private static List<Arguments> courierCreateData() {
+        return List.of(
                 //Валидный курьер
-                Arguments.of(new CourierCreateRequest("testNaruto129", "hokage", "Naruto"), 201, null),
+                Arguments.of(new CourierCreateRequest(faker.name().username(), faker.internet().password(), faker.name().firstName()), 201, null),
                 //Без пароля
-                Arguments.of(new CourierCreateRequest("testKakashi129", null, "Какаси"), 400, "Недостаточно данных для создания учетной записи"),
+                Arguments.of(new CourierCreateRequest(faker.name().username(), null, faker.name().firstName()), 400, "Недостаточно данных для создания учетной записи"),
                 //Без логина
-                Arguments.of(new CourierCreateRequest(null, "hokage", "Hinata"), 400, "Недостаточно данных для создания учетной записи")
+                Arguments.of(new CourierCreateRequest(null, faker.internet().password(), faker.name().firstName()), 400, "Недостаточно данных для создания учетной записи")
         );
     }
 
@@ -121,14 +124,21 @@ public class CourierCreateTest {
     @Test
     @Description("Проверка, что нельзя создать курьера с уже существующим логином")
     public void duplicateCourierShouldReturn409() {
-        CourierCreateRequest courier = new CourierCreateRequest("testNaruto130", "hokage", "Naruto");
+        Faker faker = new Faker(new Locale("ru"));
+        String login = faker.name().username();
+        String password = faker.internet().password();
+
+        CourierCreateRequest courier = new CourierCreateRequest(login, password, faker.name().firstName());
 
         // Создали первого курьера
         Response response = createCourier(courier);
+
         // Проверили успех
         assertCreated(response);
-        // Создали второго курьера
+
+        // Пытаемся создать дубликат
         response = createCourier(courier);
+
         // Проверили ошибку
         assertError(response, 409, "Этот логин уже используется. Попробуйте другой.");
 
